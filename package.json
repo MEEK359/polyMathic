@@ -1,10 +1,7 @@
 {
-  "name": "polymath-portal-auth",
-  "version": "1.0.0",
+  "name": "polymath-portal",
+  "version": "2.0.0",
   "private": true,
   "engines": { "node": ">=20" },
-  "dependencies": {
-    "@upstash/redis": "^1.34.3",
-    "nodemailer": "^6.9.16"
-  }
+  "dependencies": { "@upstash/redis": "^1.34.3" }
 }
