@@ -1,61 +1,44 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PolyMath Carrom</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#102b27"><title>PolyMath Carrom Arena</title>
 <style>
-:root{color-scheme:dark;--bg:#10151b;--panel:#19232c;--gold:#e8b85c;--muted:#aab5bf}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#263746,#10151b 65%);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#f4f1e9;min-height:100vh}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px clamp(14px,4vw,42px);max-width:1100px;margin:auto}h1{font-size:clamp(22px,4vw,32px);margin:0;color:var(--gold)}.sub{font-size:12px;color:var(--muted);letter-spacing:.13em}
-main{max-width:1000px;margin:auto;padding:0 14px 28px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:8px 0 14px}.score{display:flex;gap:10px;flex-wrap:wrap}.pill,.controls{background:var(--panel);border:1px solid #344451;border-radius:12px;padding:10px 14px}.pill b{color:var(--gold)}button{background:var(--gold);border:0;border-radius:9px;padding:10px 15px;font-weight:750;color:#24201a;cursor:pointer}button.secondary{background:#334653;color:#fff}button:active{transform:translateY(1px)}
-.board-wrap{width:min(92vw,720px);margin:auto;filter:drop-shadow(0 16px 25px #0008)}canvas{width:100%;height:auto;display:block;touch-action:none;border-radius:12px}
-.hint{text-align:center;color:var(--muted);font-size:13px;margin:14px auto 0;max-width:650px;line-height:1.5}.bottom{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0}
-@media(max-width:480px){header{padding-top:14px}.pill{font-size:13px;padding:8px 10px}}
-</style></head>
-<body>
-<header><div><div class="sub">POLYMATH ARCADE</div><h1>Carrom Classic</h1></div><div class="sub">PLAY • AIM • POCKET</div></header>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#245b4b,#102b27 58%,#081b19);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#f5f2e9}
+header{height:64px;max-width:980px;margin:auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:900;letter-spacing:.08em}.brand span{color:#e9bd64}.tag{font-size:10px;letter-spacing:.2em;color:#a9c9b8}
+main{width:min(100%,760px);margin:auto;padding:0 12px 24px}.arena{display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(120deg,#1c463a,#16382f);border:1px solid #47745b;border-radius:15px;padding:10px 12px;margin:8px 0 12px;box-shadow:0 8px 22px #0003}.player{display:flex;align-items:center;gap:8px;min-width:0}.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#e8c57a,#98612d);border:2px solid #f5df9e;color:#3b2816;font-weight:900}.player.right .avatar{background:linear-gradient(145deg,#d7e3e0,#6b8c85);border-color:#d8ebe3}.pname{font-size:12px;font-weight:800}.small{font-size:10px;color:#b8d1c2}.centerScore{text-align:center;font-weight:900;color:#f3d27f;font-size:20px}.centerScore small{display:block;font-size:9px;letter-spacing:.12em;color:#aac4b4}
+.board-shell{padding:clamp(7px,2vw,14px);border-radius:19px;background:linear-gradient(145deg,#8a4d29,#4d2919);box-shadow:0 16px 32px #0007,inset 0 2px 5px #e8b47a}.board-frame{padding:clamp(6px,1.4vw,11px);border-radius:12px;background:linear-gradient(135deg,#e2ad69,#8d512b)}canvas{display:block;width:100%;height:auto;border-radius:5px;touch-action:none;background:#e8c58c}
+.controls{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin:13px 2px 0}.powerbox{background:#14372f;border:1px solid #3d6b54;border-radius:12px;padding:10px 12px}.powerhead{display:flex;justify-content:space-between;font-size:10px;color:#c1d8c8;margin-bottom:7px;letter-spacing:.1em}.meter{height:8px;background:#09231e;border-radius:8px;overflow:hidden}.meter i{display:block;height:100%;width:35%;background:linear-gradient(90deg,#7cc78a,#f2d16f,#e87954);border-radius:8px}button{border:0;border-radius:11px;padding:12px 17px;background:linear-gradient(#f5d77e,#d9a94b);color:#382713;font-weight:900;box-shadow:0 3px 0 #855d25;cursor:pointer}button:active{transform:translateY(2px);box-shadow:0 1px 0 #855d25}.actions{display:flex;gap:8px;justify-content:center;margin:12px 0}.actions button{font-size:12px}.actions .alt{background:linear-gradient(#e2eee6,#9bb9a7);box-shadow:0 3px 0 #527765}.hint{text-align:center;font-size:11px;color:#b6d0c0;line-height:1.5;margin:10px auto;max-width:550px}.footer{text-align:center;font-size:9px;color:#739787;letter-spacing:.18em;margin-top:18px}
+@media(max-width:430px){header{height:54px}.arena{padding:8px}.avatar{width:32px;height:32px}.pname{font-size:11px}.controls{grid-template-columns:1fr auto}.board-shell{border-radius:14px}.hint{font-size:10px}}
+</style></head><body>
+<header><div class="brand">POLY<span>MATH</span> <span style="color:#f4f0e5">/ ARENA</span></div><div class="tag">CARROM • CLASSIC MATCH</div></header>
 <main>
-<div class="top"><div class="score"><div class="pill">You <b id="score">0</b></div><div class="pill">Queen <b id="queen">On board</b></div><div class="pill">Turn <b id="turn">Your shot</b></div></div><div><button id="reset" class="secondary">New game</button></div></div>
-<div class="board-wrap"><canvas id="board" width="800" height="800" aria-label="Carrom board game"></canvas></div>
-<div class="bottom"><button id="shoot">Shoot striker</button><button id="undo" class="secondary">Reset striker</button></div>
-<p class="hint" id="hint">Drag the striker along the bottom baseline to position it. Then drag backward from the striker and release to aim and set power. Pocket your coins; pocket the queen and then a coin to cover it.</p>
-</main>
+<section class="arena"><div class="player"><div class="avatar">YOU</div><div><div class="pname">Player 1</div><div class="small">White coins</div></div></div><div class="centerScore"><span id="score">0 : 0</span><small id="status">YOUR TURN</small></div><div class="player right"><div><div class="pname" style="text-align:right">Player 2</div><div class="small">Black coins</div></div><div class="avatar">CPU</div></div></section>
+<div class="board-shell"><div class="board-frame"><canvas id="board" width="800" height="800" aria-label="Carrom game board"></canvas></div></div>
+<section class="controls"><div class="powerbox"><div class="powerhead"><span>SHOT POWER</span><span id="powerText">35%</span></div><div class="meter"><i id="powerBar"></i></div></div><button id="new">NEW MATCH</button></section>
+<div class="actions"><button id="reset" class="alt">↺ Reset striker</button><button id="sound" class="alt">♫ Sound: Off</button></div>
+<p class="hint" id="hint">Drag the striker sideways to position it. Pull back from the striker and release to aim and shoot. Pocket your white coins, then cover the queen.</p>
+<div class="footer">POLYMATH ARCADE · SKILL IS EVERYTHING</div></main>
 <script>
-(()=> {
-const c=document.getElementById('board'),ctx=c.getContext('2d'),W=800;
-const scoreEl=document.getElementById('score'),queenEl=document.getElementById('queen'),turnEl=document.getElementById('turn'),hint=document.getElementById('hint');
-const pockets=[{x:105,y:105},{x:695,y:105},{x:105,y:695},{x:695,y:695}];
-let pieces=[],score=0,queen=false,queenCovered=false,aim=null,dragging=false,shot=false,settleTimer=0;
-const striker={x:400,y:640,r:22,vx:0,vy:0,type:'striker'};
-function add(x,y,r,type){pieces.push({x,y,r,type,vx:0,vy:0,alive:true})}
-function reset(){pieces=[];score=0;queen=false;queenCovered=false;shot=false;striker.x=400;striker.y=640;striker.vx=striker.vy=0;
- add(400,400,19,'queen');
- for(let i=0;i<8;i++){let a=i*Math.PI/4;add(400+Math.cos(a)*42,400+Math.sin(a)*42,18,i%2?'black':'white')}
- for(let i=0;i<8;i++){let a=i*Math.PI/4+Math.PI/8;add(400+Math.cos(a)*78,400+Math.sin(a)*78,18,i%2?'white':'black')}
- updateUI();draw()}
-function updateUI(){scoreEl.textContent=score;queenEl.textContent=queenCovered?'Covered':queen?'Pocketed — cover it':'On board';turnEl.textContent=shot?'Coins moving':'Your shot'}
-function board(){ctx.fillStyle='#5a2e19';ctx.fillRect(20,20,760,760);ctx.fillStyle='#d8a15e';ctx.fillRect(48,48,704,704);ctx.fillStyle='#e7bd80';ctx.fillRect(75,75,650,650);
- ctx.strokeStyle='#7b3f25';ctx.lineWidth=5;ctx.strokeRect(92,92,616,616);ctx.lineWidth=3;ctx.strokeRect(125,125,550,550);
- ctx.strokeStyle='#a04e2e';ctx.lineWidth=3;ctx.beginPath();ctx.arc(400,400,105,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(400,400,52,0,Math.PI*2);ctx.stroke();
- for(let y of [160,640]){ctx.strokeStyle='#a04e2e';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(220,y);ctx.lineTo(580,y);ctx.stroke();ctx.beginPath();ctx.arc(220,y,18,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(580,y,18,0,Math.PI*2);ctx.stroke()}
- for(let p of pockets){ctx.fillStyle='#25170f';ctx.beginPath();ctx.arc(p.x,p.y,31,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#b77942';ctx.lineWidth=5;ctx.stroke()}}
-function disc(p,color){ctx.save();ctx.shadowColor='#0008';ctx.shadowBlur=7;ctx.shadowOffsetY=3;ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.restore();ctx.strokeStyle=p.type==='black'?'#0b0b0b':'#9b7045';ctx.lineWidth=3;ctx.stroke();ctx.beginPath();ctx.arc(p.x,p.y,p.r*.62,0,Math.PI*2);ctx.strokeStyle=p.type==='black'?'#777':'#fff1d2';ctx.lineWidth=2;ctx.stroke()}
-function draw(){ctx.clearRect(0,0,W,W);board();for(const p of pieces)if(p.alive)disc(p,p.type==='black'?'#25272a':p.type==='queen'?'#bd2730':'#f4e8d1');disc(striker,'#d6e4eb');
- if(aim){ctx.setLineDash([9,8]);ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(striker.x,striker.y);ctx.lineTo(aim.x,aim.y);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(aim.x,aim.y,6,0,Math.PI*2);ctx.fill()}}
-function point(e){let r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*W/r.height}}
-function moving(){return Math.hypot(striker.vx,striker.vy)>.1||pieces.some(p=>p.alive&&Math.hypot(p.vx,p.vy)>.1)}
-function pocket(p){for(const q of pockets)if(Math.hypot(p.x-q.x,p.y-q.y)<29){p.alive=false;if(p.type==='queen'){queen=true;hint.textContent='Queen pocketed! Pocket one of your coins next to cover it.'}else if(p.type==='white'||p.type==='black'){score++;if(queen&&!queenCovered){queenCovered=true;hint.textContent='Queen covered. Nice shot!'}else hint.textContent='Coin pocketed! Keep going.'}updateUI();return true}return false}
-function collide(a,b){let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=a.r+b.r;if(d===0||d>=min)return;let nx=dx/d,ny=dy/d,over=min-d;a.x-=nx*over/2;a.y-=ny*over/2;b.x+=nx*over/2;b.y+=ny*over/2;let rel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rel<0){let imp=-rel*.92;a.vx-=imp*nx;a.vy-=imp*ny;b.vx+=imp*nx;b.vy+=imp*ny}}
-function physics(){let all=[striker,...pieces.filter(p=>p.alive)];for(let p of all){p.x+=p.vx;p.y+=p.vy;p.vx*=.988;p.vy*=.988;if(Math.hypot(p.vx,p.vy)<.035)p.vx=p.vy=0;
- if(pocket(p))continue;let min=76+p.r;if(p.x<min){p.x=min;p.vx=Math.abs(p.vx)*.8}if(p.x>W-min){p.x=W-min;p.vx=-Math.abs(p.vx)*.8}if(p.y<min){p.y=min;p.vy=Math.abs(p.vy)*.8}if(p.y>W-min){p.y=W-min;p.vy=-Math.abs(p.vy)*.8}}
- for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++)if(all[i]!==striker||all[j].alive)collide(all[i],all[j]);
- if(!moving()&&shot){shot=false;striker.x=400;striker.y=640;striker.vx=striker.vy=0;updateUI()}draw();if(moving())requestAnimationFrame(physics)}
-function startPhysics(){if(!shot){shot=true;updateUI();requestAnimationFrame(physics)}}
-c.addEventListener('pointerdown',e=>{if(shot)return;let p=point(e);if(Math.hypot(p.x-striker.x,p.y-striker.y)<38){dragging=true;c.setPointerCapture(e.pointerId);aim=p}});
-c.addEventListener('pointermove',e=>{if(!dragging)return;let p=point(e);if(Math.hypot(p.x-striker.x,p.y-striker.y)<55){striker.x=Math.max(170,Math.min(630,p.x));striker.y=640}else aim=p;draw()});
-c.addEventListener('pointerup',e=>{if(!dragging)return;dragging=false;let p=point(e);let dx=striker.x-p.x,dy=striker.y-p.y;let power=Math.min(18,Math.hypot(dx,dy)*.075);if(Math.hypot(dx,dy)>8){striker.vx=dx/Math.hypot(dx,dy)*power;striker.vy=dy/Math.hypot(dx,dy)*power;aim=null;startPhysics()}else{aim=null;draw()}});
-document.getElementById('shoot').onclick=()=>{if(shot)return;if(aim){let dx=striker.x-aim.x,dy=striker.y-aim.y,l=Math.hypot(dx,dy)||1;striker.vx=dx/l*8;striker.vy=dy/l*8;aim=null;startPhysics()}else hint.textContent='Touch and drag the striker backwards to aim first.'};
-document.getElementById('undo').onclick=()=>{if(shot)return;striker.x=400;striker.y=640;aim=null;draw()};
-document.getElementById('reset').onclick=reset;reset();
-})();
-</script></body></html>
+(()=>{const c=document.getElementById('board'),g=c.getContext('2d'),N=800,scoreEl=document.getElementById('score'),status=document.getElementById('status'),hint=document.getElementById('hint'),powerText=document.getElementById('powerText'),powerBar=document.getElementById('powerBar');
+const holes=[{x:105,y:105},{x:695,y:105},{x:105,y:695},{x:695,y:695}];let coins=[],points=0,aim=null,drag=false,active=false,queen=false,covered=false,sound=false,turn=1;
+const striker={x:400,y:640,r:21,vx:0,vy:0};
+function add(x,y,t){coins.push({x,y,t,r:t==='q'?18:17,vx:0,vy:0,alive:true})}
+function reset(){coins=[];points=0;queen=false;covered=false;turn=1;active=false;striker.x=400;striker.y=640;striker.vx=striker.vy=0;add(400,400,'q');for(let i=0;i<8;i++){let a=i*Math.PI/4;add(400+Math.cos(a)*39,400+Math.sin(a)*39,i%2?'b':'w')}for(let i=0;i<8;i++){let a=i*Math.PI/4+Math.PI/8;add(400+Math.cos(a)*75,400+Math.sin(a)*75,i%2?'w':'b')}ui();draw()}
+function ui(){scoreEl.textContent=points+' : 0';status.textContent=active?'COINS IN MOTION':turn===1?'YOUR TURN':'OPPONENT';}
+function board(){g.fillStyle='#f0d29a';g.fillRect(0,0,N,N);g.strokeStyle='#8c4b28';g.lineWidth=5;g.strokeRect(48,48,704,704);g.lineWidth=3;g.strokeRect(76,76,648,648);
+g.strokeStyle='#a85b32';g.lineWidth=3;g.beginPath();g.arc(400,400,105,0,Math.PI*2);g.stroke();g.beginPath();g.arc(400,400,48,0,Math.PI*2);g.stroke();
+for(let y of [150,650]){g.strokeStyle='#9d522c';g.lineWidth=5;g.beginPath();g.moveTo(190,y);g.lineTo(610,y);g.stroke();for(let x of [190,610]){g.beginPath();g.arc(x,y,19,0,Math.PI*2);g.stroke()}}
+for(let x of [150,650]){g.strokeStyle='#9d522c';g.lineWidth=5;g.beginPath();g.moveTo(x,190);g.lineTo(x,610);g.stroke();for(let y of [190,610]){g.beginPath();g.arc(x,y,19,0,Math.PI*2);g.stroke()}}
+for(let h of holes){g.fillStyle='#27150e';g.beginPath();g.arc(h.x,h.y,33,0,Math.PI*2);g.fill();g.strokeStyle='#b87943';g.lineWidth=5;g.stroke()}}
+function disc(p){g.save();g.shadowColor='#4b2a14aa';g.shadowBlur=8;g.shadowOffsetY=4;g.beginPath();g.arc(p.x,p.y,p.r,0,Math.PI*2);g.fillStyle=p.t==='b'?'#25282a':p.t==='q'?'#c92e3c':p.t==='s'?'#e6eee9':'#f9f0dc';g.fill();g.restore();g.lineWidth=3;g.strokeStyle=p.t==='b'?'#080a0b':p.t==='q'?'#76202a':'#bd9561';g.stroke();g.beginPath();g.arc(p.x,p.y,p.r*.65,0,Math.PI*2);g.strokeStyle=p.t==='b'?'#777':'#fff9e8';g.lineWidth=2;g.stroke()}
+function draw(){g.clearRect(0,0,N,N);board();coins.filter(p=>p.alive).forEach(disc);disc({...striker,t:'s'});if(aim){let dx=striker.x-aim.x,dy=striker.y-aim.y,l=Math.hypot(dx,dy),power=Math.min(100,Math.round(l/2.5));powerText.textContent=power+'%';powerBar.style.width=power+'%';g.save();g.setLineDash([10,9]);g.strokeStyle='#1b6a50';g.lineWidth=5;g.beginPath();g.moveTo(striker.x,striker.y);g.lineTo(striker.x+dx*1.5,striker.y+dy*1.5);g.stroke();g.restore();}}
+function pos(e){let r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*N/r.width,y:(e.clientY-r.top)*N/r.height}}
+function moving(){return Math.hypot(striker.vx,striker.vy)>.12||coins.some(p=>p.alive&&Math.hypot(p.vx,p.vy)>.12)}
+function pocket(p){for(let h of holes)if(Math.hypot(p.x-h.x,p.y-h.y)<31){p.alive=false;if(p.t==='q'){queen=true;hint.textContent='Queen pocketed! Pocket one of your coins to cover the queen.'}else if(p.t==='w'){points++;if(queen&&!covered){covered=true;hint.textContent='Queen covered! Great shot.'}else hint.textContent='Coin pocketed. Keep playing!'}else if(p.t==='b'){hint.textContent='Opponent coin pocketed.'}ui();return true}return false}
+function hit(a,b){let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=a.r+b.r;if(!d||d>=min)return;let nx=dx/d,ny=dy/d,over=min-d;a.x-=nx*over/2;a.y-=ny*over/2;b.x+=nx*over/2;b.y+=ny*over/2;let rel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rel<0){let j=-rel*.94;a.vx-=j*nx;a.vy-=j*ny;b.vx+=j*nx;b.vy+=j*ny}}
+function step(){let all=[striker,...coins.filter(p=>p.alive)];for(let p of all){p.x+=p.vx;p.y+=p.vy;p.vx*=.986;p.vy*=.986;if(Math.hypot(p.vx,p.vy)<.04)p.vx=p.vy=0;if(pocket(p))continue;let edge=77+p.r;if(p.x<edge){p.x=edge;p.vx=Math.abs(p.vx)*.82}if(p.x>N-edge){p.x=N-edge;p.vx=-Math.abs(p.vx)*.82}if(p.y<edge){p.y=edge;p.vy=Math.abs(p.vy)*.82}if(p.y>N-edge){p.y=N-edge;p.vy=-Math.abs(p.vy)*.82}}
+for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++)hit(all[i],all[j]);draw();if(moving())requestAnimationFrame(step);else{active=false;striker.x=400;striker.y=640;striker.vx=striker.vy=0;turn=turn===1?2:1;ui();}}
+function shoot(dx,dy){let l=Math.hypot(dx,dy);if(l<8)return;let v=Math.min(20,l*.075);striker.vx=dx/l*v;striker.vy=dy/l*v;active=true;ui();requestAnimationFrame(step)}
+c.addEventListener('pointerdown',e=>{if(active)return;let p=pos(e);if(Math.hypot(p.x-striker.x,p.y-striker.y)<42){drag=true;c.setPointerCapture(e.pointerId);aim=p}});
+c.addEventListener('pointermove',e=>{if(!drag)return;let p=pos(e);if(Math.abs(p.y-striker.y)<50){striker.x=Math.max(175,Math.min(625,p.x));striker.y=640;aim=null}else aim=p;draw()});
+c.addEventListener('pointerup',e=>{if(!drag)return;drag=false;let p=pos(e),a=aim||p;shoot(striker.x-a.x,striker.y-a.y);aim=null;draw()});
+document.getElementById('new').onclick=reset;document.getElementById('reset').onclick=()=>{if(!active){striker.x=400;striker.y=640;aim=null;draw()}};document.getElementById('sound').onclick=e=>{sound=!sound;e.target.textContent='♫ Sound: '+(sound?'On':'Off')};reset();
+})();</script></body></html>
