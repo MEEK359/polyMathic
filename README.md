@@ -1,48 +1,30 @@
 # PolyMath — Learning & Progress Portal
 
-A responsive front-end prototype for a coaching institute, designed for GitHub Pages.
+PolyMath is a learning portal with administrator-created student accounts.
 
-## Preview
-Open `index.html` in a browser, or publish this repository with GitHub Pages.
+## Account workflow
+- Administrator signs in with the private admin username and password configured on the API host.
+- Administrator registers a student from the Students page.
+- The server generates a unique Student ID (also the username) and a random temporary password.
+- The administrator sees the credentials once and shares them manually with the student, for example through WhatsApp. The website does not send messages.
+- Students sign in using their Student ID/username or registered email and password.
 
-## Demo features
-- Three preview roles: Institute Admin, Parent and Student (use the role selector in the top bar).
-- Student registration and directory search/filter.
-- Academic progress and attendance overview.
-- Individual parent message composer and demo message history.
-- Fee status register and reminder workflow.
-- Sample institute announcements.
+## Deployment
+The front end can be hosted on GitHub Pages. The api/ folder requires a Node.js serverless host such as Vercel and an Upstash Redis database.
 
-## GitHub Pages deployment
-This repository includes a GitHub Actions workflow that publishes the static site from the repository root. After the workflow completes, the site should be available at:
-https://meek359.github.io/polyMathic/
+Set these private environment variables on the API host:
+- UPSTASH_REDIS_REST_URL
+- UPSTASH_REDIS_REST_TOKEN
+- SESSION_SECRET (long random secret)
+- ADMIN_USERNAME
+- ADMIN_PASSWORD (strong private password)
+- APP_ORIGIN set to the exact deployed website origin, e.g. https://meek359.github.io
 
-If Pages is not yet enabled for GitHub Actions, open **Settings → Pages** and select **GitHub Actions** as the Build and deployment source.
+Set window.POLYMATH_API_BASE in index.html before login.js loads to your deployed API origin, for example: https://YOUR-API.vercel.app.
 
-## Important prototype limitation
-This is a browser-only demonstration. Data is sample data and changes are held in page memory; refreshing resets them. The role selector is for interface preview only, not secure authentication. Messages are not actually delivered, and fees cannot be paid through this prototype.
-
-A real institute portal needs a backend and database, secure student/parent accounts, verified parent–student linking, role-based access control, encrypted transport, audit logs, backups, and a trusted payment gateway if online payments are added. Never publish real student or parent information in this static GitHub Pages prototype.
-
-
-## OTP login setup (new)
-
-The static page now displays an OTP login screen. The login API is a separate Node.js serverless service intended for Vercel; GitHub Pages cannot run SMTP or server-side code itself.
-
-### Deploy the API
-1. Import this same GitHub repository into Vercel and deploy it. The `api/` directory contains the OTP request and verification endpoints.
-2. Create an Upstash Redis database and connect its REST URL/token to the Vercel project (or set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`).
-3. Add these Vercel environment variables:
-   - `SMTP_HOST`, `SMTP_PORT` (usually 587), `SMTP_SECURE` (usually false), `SMTP_USER`, `SMTP_PASS` (Gmail App Password), and optionally `MAIL_FROM`.
-   - `OTP_SECRET` and `SESSION_SECRET`: long, random, private values; never commit them.
-   - `USERS_JSON`: JSON object mapping registered email addresses / E.164 phone numbers to roles. Example: `{"admin@example.com":"Admin","parent@example.com":"Parent","student@example.com":"Student"}`.
-   - `APP_ORIGIN=https://meek359.github.io`.
-   - Optional SMS: `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`. SMS numbers must be in international E.164 format.
-4. In `login.js`, replace `https://YOUR-VERCEL-PROJECT.vercel.app` with the actual Vercel deployment origin, then commit the change.
-5. Redeploy Vercel after setting environment variables. GitHub Pages will publish the updated static login screen after the GitHub commit.
-
-### Current scope and important security notes
-- OTPs are randomly generated, HMAC-protected, stored in Redis with a five-minute expiry, and removed after successful verification. Requests are rate-limited and verification attempts are limited.
-- Email delivery uses SMTP via Nodemailer. SMS delivery is optional and uses Twilio; no SMS provider is enabled until its credentials are configured.
-- This is an integration starter, not a complete production identity system. The current portal UI uses a client-side role preview and demo data. The returned signed token is not yet enforced on every portal data/API request, and role-based records are not securely isolated. Do not use it for real student records or treat it as production-ready until protected data APIs, server-side token validation, secure session cookies, account enrollment, and authorization checks are implemented.
-- Never put SMTP passwords, Twilio tokens, Redis credentials, or signing secrets in browser JavaScript or GitHub files.
+## Security and limitations
+- No OTP, SMTP, TransferNow, or automated WhatsApp/SMS delivery is used.
+- Student passwords are generated on the server and stored as salted scrypt hashes. The temporary password is returned only at account creation and is not retrievable later.
+- Administrator credentials must be kept in the API host environment variables, never committed to this repository.
+- The existing academic dashboard still contains demonstration data and must be connected to protected student-specific APIs before using real student records.
+- Configure HTTPS, backups, rate limiting, audit logging, and an administrator password rotation process before production use.
