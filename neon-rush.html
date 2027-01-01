@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>NEON RUSH — Arcade Racer</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#080d18;color:#fff;font-family:system-ui,Segoe UI,sans-serif;overflow:hidden}#game{display:block;width:100vw;height:100dvh;touch-action:none}#hud{position:fixed;inset:0;pointer-events:none;padding:18px;display:flex;justify-content:space-between;align-items:flex-start;text-shadow:0 2px 8px #000} .stat{background:#07101dcc;border:1px solid #42e8ff66;border-radius:14px;padding:9px 14px;backdrop-filter:blur(8px);font-weight:800;letter-spacing:.08em}.stat small{display:block;font-size:10px;color:#79dfea;letter-spacing:.16em}.stat strong{font-size:22px}.right{display:flex;gap:9px}.overlay{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#050914b8,#050914e8);padding:22px}.panel{width:min(440px,100%);text-align:center;padding:28px 24px;border:1px solid #35dff977;border-radius:24px;background:linear-gradient(145deg,#12223bee,#08101eee);box-shadow:0 20px 80px #00d9ff22}.eyebrow{color:#51eaff;font-weight:900;letter-spacing:.25em;font-size:11px}.panel h1{font-size:clamp(38px,10vw,58px);line-height:.95;margin:12px 0;background:linear-gradient(90deg,#fff,#58eaff);color:transparent;background-clip:text;font-style:italic}.panel p{color:#b5c8d8;line-height:1.5}.btn{border:0;border-radius:12px;padding:14px 24px;background:linear-gradient(90deg,#00c8e8,#6b7cff);color:#06101a;font-weight:1000;letter-spacing:.12em;font-size:15px;cursor:pointer;margin-top:10px}.hint{font-size:12px;color:#8ba6b8!important}.hidden{display:none!important}#touch{position:fixed;bottom:22px;left:0;right:0;display:flex;justify-content:space-between;padding:0 22px;pointer-events:none}#touch button{pointer-events:auto;width:68px;height:68px;border-radius:50%;border:1px solid #8cefff88;background:#071727bb;color:#fff;font-size:27px;backdrop-filter:blur(8px);touch-action:none}#touch .group{display:flex;gap:12px}#pause{position:fixed;right:18px;top:86px;pointer-events:auto;background:#07101dcc;color:#fff;border:1px solid #54eaff77;border-radius:10px;padding:8px 12px}
+</style></head><body>
+<canvas id="game"></canvas>
+<div id="hud"><div class="stat"><small>SCORE</small><strong id="score">000000</strong></div><div class="right"><div class="stat"><small>SPEED</small><strong id="speed">0</strong></div><div class="stat"><small>BEST</small><strong id="best">0</strong></div></div></div>
+<button id="pause" class="hidden">Ⅱ PAUSE</button>
+<div id="touch"><div class="group"><button id="left">◀</button><button id="right">▶</button></div><div class="group"><button id="brake">▼</button><button id="boost">▲</button></div></div>
+<div class="overlay" id="start"><div class="panel"><div class="eyebrow">ARCADE • HIGHWAY • SURVIVAL</div><h1>NEON<br>RUSH</h1><p>Dodge traffic, build your speed and survive as long as you can.</p><button class="btn" id="play">START ENGINE</button><p class="hint">Desktop: ← → or A/D to steer · ↑ boost · ↓ brake<br>Mobile: use the on-screen controls</p></div></div>
+<div class="overlay hidden" id="over"><div class="panel"><div class="eyebrow">RACE COMPLETE</div><h1>CRASHED!</h1><p id="result">Score: 0</p><button class="btn" id="again">RACE AGAIN</button><p class="hint">Tip: watch the road ahead and change lanes early.</p></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
+let w=0,h=0,dpr=1,active=false,paused=false,last=0,score=0,best=+(localStorage.neonRushBest||0),speed=0,player=0,traffic=[],spawn=0,roadTick=0,keys={};
+$('best').textContent=best;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+function road(y){let horizon=h*.23, t=(y-horizon)/(h-horizon);return {half:w*(.08+.43*t),cx:w/2,y}}
+function car(x,y,scale,color,enemy=false){ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(0,25,22,8,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-19,-28);ctx.lineTo(14,-28);ctx.lineTo(22,18);ctx.quadraticCurveTo(0,28,-22,18);ctx.closePath();ctx.fill();ctx.fillStyle=enemy?'#182b40':'#071d35';ctx.beginPath();ctx.moveTo(-12,-18);ctx.lineTo(10,-18);ctx.lineTo(14,2);ctx.lineTo(-14,2);ctx.fill();ctx.fillStyle='#bdfaff';ctx.fillRect(-16,12,7,4);ctx.fillRect(9,12,7,4);if(!enemy){ctx.fillStyle='#fff';ctx.fillRect(-16,-24,7,3);ctx.fillRect(9,-24,7,3)}ctx.restore()}
+function draw(){let sky=ctx.createLinearGradient(0,0,0,h*.5);sky.addColorStop(0,'#071327');sky.addColorStop(1,'#193c58');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);ctx.fillStyle='#142b35';ctx.fillRect(0,h*.23,w,h*.77);
+let hz=h*.23;ctx.fillStyle='#0b1522';ctx.fillRect(0,hz,w,h-hz);
+let top=road(hz),bottom=road(h);ctx.fillStyle='#1b2532';ctx.beginPath();ctx.moveTo(w/2-top.half,hz);ctx.lineTo(w/2+top.half,hz);ctx.lineTo(w/2+bottom.half,h);ctx.lineTo(w/2-bottom.half,h);ctx.closePath();ctx.fill();
+ctx.strokeStyle='#44eaff';ctx.lineWidth=3;ctx.shadowColor='#20dfff';ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(w/2-top.half,hz);ctx.lineTo(w/2-bottom.half,h);ctx.moveTo(w/2+top.half,hz);ctx.lineTo(w/2+bottom.half,h);ctx.stroke();ctx.shadowBlur=0;
+for(let lane=1;lane<3;lane++){for(let i=0;i<14;i++){let t=((i/14+roadTick)%1),y=hz+t*(h-hz),r=road(y),dash= Math.max(2, t*22);ctx.fillStyle='#d7e9f077';ctx.fillRect(w/2-r.half+(2*r.half/3)*lane-dash/2,y,dash,Math.max(2,t*34))}}
+for(let i=0;i<traffic.length;i++){let o=traffic[i],y=hz+o.z*(h-hz),r=road(y),x=w/2+o.lane*r.half*.64;car(x,y,Math.max(.25,o.z*.9),o.color,true)}
+let r=road(h*.85);car(w/2+player*r.half*.64,h*.84,1.35,'#00d9ff');
+}
+function spawnCar(){let lanes=[-1,0,1],lane=lanes[Math.floor(Math.random()*3)];traffic.push({lane,z:.02,color:['#ff4d78','#ffb52e','#9a7bff','#5cff9b'][Math.floor(Math.random()*4)],v:.17+Math.random()*.08})}
+function end(){active=false;$('pause').classList.add('hidden');best=Math.max(best,Math.floor(score));localStorage.neonRushBest=best;$('best').textContent=best;$('result').textContent='Score: '+Math.floor(score)+' · Best: '+best;$('over').classList.remove('hidden')}
+function update(dt){if(!active||paused)return;let boost=keys.ArrowUp||keys.w||keys.W||keys.boost,brake=keys.ArrowDown||keys.s||keys.S||keys.brake;speed=Math.max(90,Math.min(310,speed+(boost?180:brake?-260:40)*dt));player+=((keys.ArrowLeft||keys.a||keys.A||keys.left)?-1:0)*dt*2.4;player+=((keys.ArrowRight||keys.d||keys.D||keys.right)?1:0)*dt*2.4;player=Math.max(-1.28,Math.min(1.28,player));score+=speed*dt*.12;roadTick=(roadTick+dt*speed*.0018)%1;spawn-=dt;if(spawn<=0){spawnCar();spawn=Math.max(.42,1.15-score/6500)}for(let o of traffic)o.z+=dt*(speed/310)*o.v*2.5;traffic=traffic.filter(o=>o.z<1.15);for(let o of traffic){if(o.z>.78&&o.z<.96&&Math.abs(o.lane-player)<.43){end();break}}$('score').textContent=String(Math.floor(score)).padStart(6,'0');$('speed').textContent=Math.floor(speed)}
+function loop(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;if(active&&!paused)update(dt);draw();requestAnimationFrame(loop)}
+function start(){score=0;speed=130;player=0;traffic=[];spawn=.5;active=true;paused=false;$('start').classList.add('hidden');$('over').classList.add('hidden');$('pause').classList.remove('hidden')}
+$('play').onclick=start;$('again').onclick=start;$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶ RESUME':'Ⅱ PAUSE'};
+addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();if(e.key==='Escape'&&active)$('pause').click()});addEventListener('keyup',e=>keys[e.key]=false);
+[['left','ArrowLeft'],['right','ArrowRight'],['boost','ArrowUp'],['brake','ArrowDown']].forEach(([id,key])=>{let b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[key]=false))});
+requestAnimationFrame(loop);
+})();
+</script></body></html>
