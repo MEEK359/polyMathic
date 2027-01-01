@@ -10,7 +10,7 @@ main{width:min(100%,760px);margin:auto;padding:0 12px 24px}.arena{display:flex;a
 </style></head><body>
 <header><div class="brand">POLY<span>MATH</span> <span style="color:#f4f0e5">/ ARENA</span></div><div class="tag">CARROM • CLASSIC MATCH</div></header>
 <main>
-<section class="arena"><div class="player"><div class="avatar">YOU</div><div><div class="pname">Player 1</div><div class="small">White coins</div></div></div><div class="centerScore"><span id="score">0 : 0</span><small id="status">YOUR TURN</small></div><div class="player right"><div><div class="pname" style="text-align:right">Player 2</div><div class="small">Black coins</div></div><div class="avatar">CPU</div></div></section>
+<section class="arena"><div class="player"><div class="avatar">YOU</div><div><div class="pname">Player 1</div><div class="small">White coins</div></div></div><div class="centerScore"><span id="score">0 : 0</span><small id="status">YOUR TURN</small></div><div class="player right"><div><div class="pname" style="text-align:right">JARVIS CLAW</div><div class="small">AI opponent · Black</div></div><div class="avatar">J</div></div></section>
 <div class="board-shell"><div class="board-frame"><canvas id="board" width="800" height="800" aria-label="Carrom game board"></canvas></div></div>
 <section class="controlpanel"><div class="controltitle"><span>STRIKER POSITION</span><span id="positionText">50%</span></div><input id="position" type="range" min="16" max="84" value="50" style="width:100%;accent-color:#edc56e;margin:12px 0"><div style="display:flex;justify-content:space-between;font-size:10px;color:#9fbead"><span>LEFT</span><span>RIGHT</span></div><div class="powerrow"><span style="font-size:10px;font-weight:800">SHOT POWER</span><div class="powermeter"><i id="powerBar"></i></div><span id="powerText" style="font-size:10px;width:32px">0%</span></div></section>
 <section class="controls"><div class="powerbox"><div class="powerhead"><span>SHOT POWER</span><span id="powerText">35%</span></div><div class="meter"><i id="powerBar"></i></div></div><button id="new">NEW MATCH</button></section>
@@ -37,7 +37,28 @@ function hit(a,b){let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),m=a.r+b.r;if(!d|
 function finish(){active=false;striker.vx=striker.vy=0;if(foul||!ownPocket)turn=turn===1?2:1;foul=false;ownPocket=false;if(turn===1){striker.y=640;hint.textContent='Your turn. Move the slider or drag the striker, then pull back to shoot.'}else{striker.y=160;hint.textContent='Opponent turn. Computer is aiming…'}ui();draw();if(turn===2)setTimeout(cpuShot,700)}
 function step(){let all=[striker,...coins.filter(p=>p.alive)];for(let p of all){p.x+=p.vx;p.y+=p.vy;p.vx*=.986;p.vy*=.986;if(Math.hypot(p.vx,p.vy)<.04)p.vx=p.vy=0;if(pocket(p))continue;let edge=77+p.r;if(p.x<edge){p.x=edge;p.vx=Math.abs(p.vx)*.82}if(p.x>N-edge){p.x=N-edge;p.vx=-Math.abs(p.vx)*.82}if(p.y<edge){p.y=edge;p.vy=Math.abs(p.vy)*.82}if(p.y>N-edge){p.y=N-edge;p.vy=-Math.abs(p.vy)*.82}}for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++)if(all[i]===striker||all[j]===striker||all[i].alive&&all[j].alive)hit(all[i],all[j]);draw();if(moving())requestAnimationFrame(step);else finish()}
 function shoot(dx,dy){let l=Math.hypot(dx,dy);if(l<10)return;let v=Math.min(19,l*.075);striker.vx=dx/l*v;striker.vy=dy/l*v;active=true;foul=false;ownPocket=false;ui();requestAnimationFrame(step)}
-function cpuShot(){if(turn!==2||active)return;let target=coins.find(p=>p.alive&&p.t==='b')||coins.find(p=>p.alive&&p.t==='q')||coins.find(p=>p.alive);if(!target){turn=1;striker.y=640;ui();return}let sx=Math.max(175,Math.min(625,target.x+(Math.random()-.5)*70));striker.x=sx;striker.y=160;let dx=target.x-sx,dy=target.y-160,l=Math.hypot(dx,dy)||1;striker.vx=dx/l*11;striker.vy=dy/l*11;active=true;foul=false;ownPocket=false;ui();requestAnimationFrame(step)}
+function cpuShot(){
+ if(turn!==2||active)return;
+ hint.textContent='JARVIS CLAW: analysing board, pocket lanes and striker angle…';
+ const targets=coins.filter(p=>p.alive&&(p.t==='b'||p.t==='q'));
+ if(!targets.length){turn=1;striker.y=640;ui();return}
+ let best=null;
+ for(const target of targets){for(const hole of holes){
+  const vx=hole.x-target.x,vy=hole.y-target.y,d=Math.hypot(vx,vy)||1,ux=vx/d,uy=vy/d;
+  const gx=target.x-ux*(target.r+striker.r+5),gy=target.y-uy*(target.r+striker.r+5);
+  if(gy<175||gy>610||gx<120||gx>680)continue;
+  const sx=Math.max(175,Math.min(625,gx)),dx=gx-sx,dy=gy-160,travel=Math.hypot(dx,dy)||1;
+  let blocked=0;
+  for(const p of coins){if(!p.alive||p===target)continue;const t=Math.max(0,Math.min(1,((p.x-sx)*dx+(p.y-160)*dy)/(travel*travel)));const qx=sx+t*dx,qy=160+t*dy;if(Math.hypot(p.x-qx,p.y-qy)<p.r+striker.r+4)blocked+=95;}
+  const score=travel+blocked+d*.16+Math.abs(gx-sx)*.12;
+  if(!best||score<best.score)best={target,sx,gx,gy,travel,score};
+ }}
+ if(!best){const target=targets[0];best={target,sx:Math.max(175,Math.min(625,target.x)),gx:target.x,gy:target.y,travel:Math.hypot(target.x-striker.x,target.y-160)};}
+ striker.x=best.sx;striker.y=160;draw();
+ hint.textContent='JARVIS CLAW: targeting '+(best.target.t==='q'?'the queen':'a black coin')+' · calculating shot power…';
+ const dx=best.gx-striker.x,dy=best.gy-160,l=Math.hypot(dx,dy)||1,power=Math.max(7,Math.min(17,8+best.travel*.012));
+ striker.vx=dx/l*power;striker.vy=dy/l*power;active=true;foul=false;ownPocket=false;ui();requestAnimationFrame(step)
+}
 c.addEventListener('pointerdown',e=>{if(active||turn!==1)return;let p=point(e);if(Math.hypot(p.x-striker.x,p.y-striker.y)<43){drag=true;c.setPointerCapture(e.pointerId);aim=p}});
 c.addEventListener('pointermove',e=>{if(!drag)return;let p=point(e);if(Math.abs(p.y-striker.y)<45){striker.x=Math.max(175,Math.min(625,p.x));slider.value=Math.round(16+(striker.x-175)/450*68);posText.textContent=slider.value+'%';aim=null}else{aim=p;let l=Math.hypot(striker.x-p.x,striker.y-p.y);powerText.textContent=Math.min(100,Math.round(l/2.5))+'%';powerBar.style.width=Math.min(100,l/2.5)+'%'}draw()});
 c.addEventListener('pointerup',e=>{if(!drag)return;drag=false;if(aim){let p=point(e);shoot(striker.x-p.x,striker.y-p.y)}aim=null;draw()});
