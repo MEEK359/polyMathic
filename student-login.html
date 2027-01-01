@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101b35"><meta name="description" content="PolyMath learning institute portal prototype">
+  <title>PolyMath | Student Login</title><link rel="stylesheet" href="style.css">
+</head>
+<body data-login-role="Student">
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#"><span class="brand-mark">P</span><span>Poly<span class="brand-light">Math</span><small>LEARNING PORTAL</small></span></a>
+    <div class="side-label">WORKSPACE</div>
+    <nav id="nav"></nav>
+    <div class="side-bottom"><div class="help-icon">?</div><div><b>Need assistance?</b><small>Contact your institute</small></div></div>
+    <div class="side-foot">POLYMATH · PROTOTYPE 1.0</div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><button class="mobile-menu" id="menuBtn" aria-label="Open menu">☰</button><div class="crumb">Institute Portal <span>/</span> <b id="crumbPage">Overview</b></div><div class="top-actions"><span class="today" id="today"></span><button class="icon-btn" id="bell" aria-label="Notifications">♧<i></i></button><div class="user-chip"><div class="avatar" id="topAvatar">AD</div><div><b id="topName">Administrator</b><small id="topRole">Institute admin</small></div></div></div></header>
+    <section class="content" id="content"></section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="modal-backdrop" id="modalBackdrop"><section class="modal" id="modal"></section></div>
+<script src="app.js"></script>
+<script src="login.js"></script>
+</body></html>
